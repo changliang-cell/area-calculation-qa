@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Area Calculation QA</Name>
+    <Assembly>AreaCalculationQA\AreaCalculationQA.dll</Assembly>
+    <FullClassName>AreaCalculationQA.App</FullClassName>
+    <AddInId>9D7E3B24-6A42-4C8E-8F19-3A2C7E5D9B14</AddInId>
+    <VendorId>AreaCalculationQA</VendorId>
+    <VendorDescription>Standalone Taiwan Building Permit Area, FAR &amp; Exemption QA and Drawing Generation Plugin for Revit 2024-2027</VendorDescription>
+  </AddIn>
+</RevitAddIns>

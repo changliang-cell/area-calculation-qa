@@ -1,0 +1,303 @@
+{
+  "profileName": "台灣建照面積檢討標準版（建築技術規則 §1·§161·§162）",
+  "description": "依《建築技術規則建築設計施工編》§1（建築面積／陽台／屋突）、§161（容積率）、§162（免計容積 15% 上限與陽台深度 2.0 m）建立之通案標準規則。",
+  "siteConfig": {
+    "siteAreaSqm": 1000.0,
+    "maxBuildingCoveragePct": 60.0,
+    "maxFarPct": 300.0,
+    "bonusFarPct": 0.0,
+    "maxExcavationRatePct": 70.0,
+    "exemptionBaseMode": "statutory",
+    "warningUtilizationPct": 95.0
+  },
+  "regulatoryLimits": {
+    "exemption15CapRatio": 0.15,
+    "committeeMaxRatio": 0.05,
+    "committeeMaxSqm": 0.0,
+    "balconyCapBasis": "building_area_one_eighth",
+    "balconyBuildingAreaRatio": 0.125,
+    "balconyFloorAreaRatio": 0.10,
+    "balconyMinExemptSqm": 8.0,
+    "balconyMaxDepthM": 2.0,
+    "balconyDepthToleranceM": 0.03,
+    "penthouseMaxRatioOfBuildingArea": 0.125,
+    "penthouseMinAllowedSqm": 25.0,
+    "carryBackExcessToFar": true
+  },
+  "schemePatterns": {
+    "farAreaSchemePatterns": [
+      "容積",
+      "樓地板",
+      "建照面積",
+      "執照面積",
+      "Gross Building",
+      "總樓地板",
+      "面積計算"
+    ],
+    "buildingCoverageSchemePatterns": [
+      "建築面積",
+      "建蔽",
+      "Building Area"
+    ],
+    "excavationSchemePatterns": [
+      "開挖",
+      "地下室開挖",
+      "Excavation"
+    ],
+    "referenceSchemePatterns": [
+      "防火區劃",
+      "總樓地板",
+      "Gross Building",
+      "參考"
+    ]
+  },
+  "parameterAliases": {
+    "category": [
+      "執照面積分類",
+      "面積分類",
+      "空間類型",
+      "區域類型"
+    ],
+    "farStatus": [
+      "容積計入狀態",
+      "容積狀態"
+    ],
+    "codeArticle": [
+      "免計法條代碼",
+      "法條依據"
+    ],
+    "building": [
+      "建照面積棟別",
+      "防火區劃棟別",
+      "棟別"
+    ],
+    "formulaText": [
+      "建照計算式",
+      "面積計算式",
+      "計算式"
+    ],
+    "formulaCode": [
+      "面積算式編號",
+      "編號",
+      "Number"
+    ]
+  },
+  "categoryDefinitions": {
+    "FAR_COUNTED": {
+      "canonicalName": "計入容積樓地板",
+      "farBucket": "FAR",
+      "farStatusLabel": "計入容積",
+      "codeArticle": "建技規 §161",
+      "codePrefix": "F",
+      "keywords": [
+        "計入容積",
+        "居室",
+        "商業",
+        "辦公",
+        "住宅",
+        "一般樓地板",
+        "大廳",
+        "教室",
+        "賣場",
+        "走廊",
+        "FAR"
+      ],
+      "rgb": [186, 230, 253],
+      "fillPatternNames": ["<單色填滿>", "Solid fill", "單色填滿"]
+    },
+    "EXEMPT_15_MEP": {
+      "canonicalName": "免計容積-機電空間",
+      "farBucket": "EXEMPT_15_MEP",
+      "farStatusLabel": "免計15%",
+      "codeArticle": "建技規 §162-1(2)",
+      "codePrefix": "M",
+      "keywords": [
+        "機電",
+        "機房",
+        "配電",
+        "變電",
+        "電信",
+        "發電機",
+        "冰水",
+        "水箱",
+        "空調",
+        "管道間",
+        "MEP"
+      ],
+      "rgb": [253, 230, 138],
+      "fillPatternNames": ["對角向上 3mm", "Diagonal up", "鋼", "Steel"]
+    },
+    "EXEMPT_15_STAIR": {
+      "canonicalName": "免計容積-安全梯梯廳",
+      "farBucket": "EXEMPT_15_STAIR",
+      "farStatusLabel": "免計15%",
+      "codeArticle": "建技規 §162-1(2)",
+      "codePrefix": "S",
+      "keywords": [
+        "安全梯",
+        "特別安全梯",
+        "梯廳",
+        "排煙室",
+        "緊急昇降機",
+        "電梯間",
+        "昇降機間",
+        "Stair",
+        "Lobby"
+      ],
+      "rgb": [254, 215, 170],
+      "fillPatternNames": ["對角向下 3mm", "Diagonal down", "對角交叉填充線 3mm"]
+    },
+    "EXEMPT_15_COMMITTEE": {
+      "canonicalName": "免計容積-管委會空間",
+      "farBucket": "EXEMPT_15_COMMITTEE",
+      "farStatusLabel": "免計15%",
+      "codeArticle": "建技規 §162-1(3)",
+      "codePrefix": "C",
+      "keywords": [
+        "管委會",
+        "管理委員會",
+        "管理服務",
+        "警衛",
+        "守衛",
+        "交誼",
+        "共用"
+      ],
+      "rgb": [221, 214, 254],
+      "fillPatternNames": ["水平線 3mm", "Horizontal", "平行線"]
+    },
+    "EXEMPT_BALCONY": {
+      "canonicalName": "陽台面積",
+      "farBucket": "EXEMPT_BALCONY",
+      "farStatusLabel": "免計陽台",
+      "codeArticle": "建技規 §1·§162-1(1)",
+      "codePrefix": "B",
+      "keywords": [
+        "陽台",
+        "陽臺",
+        "花台",
+        "露台",
+        "Balcony"
+      ],
+      "rgb": [167, 243, 208],
+      "fillPatternNames": ["對角交叉填充線 3mm", "Diagonal crosshatch", "Crosshatch"]
+    },
+    "EXEMPT_PENTHOUSE": {
+      "canonicalName": "屋頂突出物",
+      "farBucket": "EXEMPT_PENTHOUSE",
+      "farStatusLabel": "免計屋突",
+      "codeArticle": "建技規 §1 第10款",
+      "codePrefix": "P",
+      "keywords": [
+        "屋突",
+        "屋頂突出物",
+        "水箱層",
+        "機房層",
+        "電梯機房",
+        "Penthouse",
+        "PRF"
+      ],
+      "rgb": [251, 207, 232],
+      "fillPatternNames": ["交叉線 3mm", "Grid", "方格"]
+    },
+    "EXEMPT_BASEMENT_PARKING": {
+      "canonicalName": "地下停車防空避難",
+      "farBucket": "EXEMPT_BASEMENT_PARKING",
+      "farStatusLabel": "免計地下停車",
+      "codeArticle": "建技規 §162-1(4)",
+      "codePrefix": "K",
+      "keywords": [
+        "停車",
+        "車道",
+        "防空",
+        "避難",
+        "機車",
+        "裝卸",
+        "地下層",
+        "Parking",
+        "Shelter"
+      ],
+      "rgb": [203, 213, 225],
+      "fillPatternNames": ["鋼", "Steel", "對角向上 3mm"]
+    },
+    "NON_FLOOR_VOID": {
+      "canonicalName": "不計樓地板挑空",
+      "farBucket": "NON_FLOOR_VOID",
+      "farStatusLabel": "不計樓地板",
+      "codeArticle": "建技規 §1 第5款",
+      "codePrefix": "V",
+      "keywords": [
+        "挑空",
+        "中庭",
+        "天井",
+        "Void",
+        "Atrium",
+        "扣除"
+      ],
+      "rgb": [241, 245, 249],
+      "fillPatternNames": ["點狀 3mm", "Dots", "砂石"]
+    },
+    "BUILDING_COVERAGE": {
+      "canonicalName": "建築面積（建蔽率）",
+      "farBucket": "BUILDING_COVERAGE",
+      "farStatusLabel": "建蔽檢討",
+      "codeArticle": "建技規 §1 第3款",
+      "codePrefix": "G",
+      "keywords": [
+        "建築面積",
+        "建蔽",
+        "投影面積",
+        "Coverage"
+      ],
+      "rgb": [147, 197, 253],
+      "fillPatternNames": ["<單色填滿>", "Solid fill"]
+    },
+    "EXCAVATION": {
+      "canonicalName": "地下開挖面積",
+      "farBucket": "EXCAVATION",
+      "farStatusLabel": "開挖檢討",
+      "codeArticle": "開挖率檢討",
+      "codePrefix": "E",
+      "keywords": [
+        "開挖",
+        "擋土",
+        "連續壁",
+        "Excavation"
+      ],
+      "rgb": [217, 249, 157],
+      "fillPatternNames": ["對角交叉填充線 3mm", "Crosshatch"]
+    }
+  },
+  "formulaStandards": {
+    "decimals": 2,
+    "areaToleranceSqm": 0.05,
+    "angleToleranceDeg": 1.0,
+    "areaUnitLabel": "m²",
+    "enableOrthogonalDecomposition": true,
+    "includeInnerLoopDeduction": true,
+    "defaultFormulaStyle": "permit_detailed",
+    "requireFormulaNoteInViews": true
+  },
+  "drawingStandards": {
+    "expectedViewTemplatePatterns": [
+      "執照面積",
+      "建照面積",
+      "面積計算"
+    ],
+    "expectedLegendNamePatterns": [
+      "建照面積",
+      "面積圖例"
+    ],
+    "expectedSchedulePatterns": [
+      "建照",
+      "面積算式",
+      "容積"
+    ]
+  },
+  "reconciliation": {
+    "enabled": true,
+    "toleranceSqm": 1.0,
+    "tolerancePercent": 1.0,
+    "checkMissingFloors": true,
+    "minRefFloorAreaSqm": 5.0
+  }
+}

@@ -1,0 +1,12 @@
+# This is a Revit shared parameter file (Taiwan Building Permit Area & FAR Schema).
+*META	VERSION	MINVERSION
+META	2	1
+*GROUP	ID	NAME
+GROUP	1	建照面積檢討
+*PARAM	GUID	NAME	DATATYPE	DATACATEGORY	GROUP	VISIBLE	DESCRIPTION	USERMODIFIABLE	HIDEWHENNOVALUE
+PARAM	a2b3c4d5-2001-4b22-9c33-000000000001	執照面積分類	TEXT		1	1	建照面積分類（計入容積樓地板、免計容積-機電空間、免計容積-安全梯梯廳、免計容積-管委會空間、陽台面積、屋頂突出物、地下停車防空避難、不計樓地板挑空、建築面積（建蔽率）、地下開挖面積）	1	0
+PARAM	a2b3c4d5-2002-4b22-9c33-000000000002	容積計入狀態	TEXT		1	1	容積計入判定（計入容積、免計15%、免計陽台、免計屋突、免計地下停車、不計樓地板、建蔽檢討、開挖檢討）	1	0
+PARAM	a2b3c4d5-2003-4b22-9c33-000000000003	免計法條代碼	TEXT		1	1	對應建築技術規則免計條文（例如：§161、§162-1(1)、§162-1(2)、§162-1(3)、§1、§162-1(4)）	1	0
+PARAM	a2b3c4d5-2004-4b22-9c33-000000000004	建照面積棟別	TEXT		1	1	建照面積所屬棟別（例如：A棟、B棟、裙樓、地下室、全區）	1	0
+PARAM	a2b3c4d5-2005-4b22-9c33-000000000005	建照計算式	TEXT		1	1	自動或手動編製之幾何詳列計算式（例如：12.50×8.40 = 105.00）	1	0
+PARAM	a2b3c4d5-2006-4b22-9c33-000000000006	面積算式編號	TEXT		1	1	圖面與清冊對帳用算式編號（例如：F-1F-01、M-1F-01、B-2F-01）	1	0

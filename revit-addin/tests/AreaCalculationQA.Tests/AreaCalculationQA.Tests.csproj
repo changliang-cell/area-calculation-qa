@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\Models\AreaCalculationRules.cs" Link="Models\AreaCalculationRules.cs" />
+    <Compile Include="..\..\src\Models\AreaAuditResult.cs" Link="Models\AreaAuditResult.cs" />
+    <Compile Include="..\..\src\Engine\PermitAreaFormulaEngine.cs" Link="Engine\PermitAreaFormulaEngine.cs" />
+    <Compile Include="..\..\src\Engine\AreaRuleEvaluator.cs" Link="Engine\AreaRuleEvaluator.cs" />
+    <Compile Include="..\..\src\Engine\AreaHtmlExporter.cs" Link="Engine\AreaHtmlExporter.cs" />
+    <Compile Include="..\..\src\Engine\AreaXlsxExporter.cs" Link="Engine\AreaXlsxExporter.cs" />
+  </ItemGroup>
+
+</Project>

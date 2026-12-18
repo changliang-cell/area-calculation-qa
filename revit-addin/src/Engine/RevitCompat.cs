@@ -1,0 +1,41 @@
+using Autodesk.Revit.DB;
+
+namespace AreaCalculationQA.Engine
+{
+    internal static class RevitCompat
+    {
+        public static long GetIdVal(this ElementId id)
+        {
+            if (id == null) return -1;
+#if REVIT2024_OR_GREATER
+            return id.Value;
+#else
+            return id.IntegerValue;
+#endif
+        }
+
+        public static ElementId ToElementId(long value)
+        {
+#if REVIT2024_OR_GREATER
+            return new ElementId(value);
+#else
+            return new ElementId((int)value);
+#endif
+        }
+
+        public static double SqFtToSqm(double sqft)
+        {
+            return UnitUtils.ConvertFromInternalUnits(sqft, UnitTypeId.SquareMeters);
+        }
+
+        public static double FeetToMm(double feet)
+        {
+            return UnitUtils.ConvertFromInternalUnits(feet, UnitTypeId.Millimeters);
+        }
+
+        public static double MmToFeet(double mm)
+        {
+            return UnitUtils.ConvertToInternalUnits(mm, UnitTypeId.Millimeters);
+        }
+    }
+}
