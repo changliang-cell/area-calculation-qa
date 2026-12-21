@@ -50,6 +50,12 @@ namespace AreaCalculationQA.Engine
                 string msg, string sug, long viewId = -1, IEnumerable<long> elemIds = null)
             {
                 List<long> ids = elemIds != null ? elemIds.Where(x => x > 0).Distinct().ToList() : new List<long>();
+                string b = (bldg ?? "").Trim(); if (b == "-") b = "";
+                string l = (lvl ?? "").Trim(); if (l == "-") l = "";
+                string spaceBase = (b + " " + l).Trim();
+                string spaceText = !string.IsNullOrWhiteSpace(spaceBase)
+                    ? (!string.IsNullOrWhiteSpace(target) && target != "-" ? $"{spaceBase} {target}" : spaceBase)
+                    : (!string.IsNullOrWhiteSpace(target) && target != "-" ? target : "全棟 / 專案模型");
                 result.Issues.Add(new PermitIssueItem
                 {
                     Code = code,
@@ -59,6 +65,8 @@ namespace AreaCalculationQA.Engine
                     Building = bldg ?? "",
                     Level = lvl ?? "",
                     TargetName = target ?? "",
+                    SpaceLocation = spaceText,
+                    ElementName = !string.IsNullOrWhiteSpace(target) ? target : "專案模型",
                     ElementIdText = ids.Count > 0 ? string.Join(", ", ids.Take(5)) : "-",
                     MeasuredValue = measured ?? "",
                     LimitValue = limit ?? "",

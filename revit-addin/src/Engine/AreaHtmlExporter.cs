@@ -183,7 +183,7 @@ namespace AreaCalculationQA.Engine
       <select id=""qSev""><option value="""">全部等級</option><option value=""BLOCKER"">BLOCKER</option><option value=""WARNING"">WARNING</option><option value=""INFO"">INFO</option></select>
       <select id=""qGroup""><option value="""">全部群組</option></select>
     </div>
-    <div class=""table-wrap""><table><thead><tr><th>規則碼</th><th>群組</th><th>等級</th><th>法規依據</th><th>棟別</th><th>樓層</th><th>目標</th><th>實測 / 基準</th><th>異常說明</th><th>建議處置</th></tr></thead><tbody id=""tbIssues""></tbody></table></div>
+    <div class=""table-wrap""><table><thead><tr><th>規則碼</th><th>群組</th><th>等級</th><th>法規依據</th><th>棟別</th><th>樓層</th><th>所在空間</th><th>元件名稱</th><th>實測 / 基準</th><th>異常說明</th><th>建議處置</th></tr></thead><tbody id=""tbIssues""></tbody></table></div>
   </div>
 
   <div id=""tab-metrics"" class=""tab-pane"">
@@ -232,11 +232,11 @@ function renderIssues(){
   const rows=(D.issues||[]).filter(i=>{
     if(sv && i.severity!==sv) return false;
     if(gp && i.group!==gp) return false;
-    if(q){const blob=[i.code,i.group,i.codeArticle,i.building,i.level,i.targetName,i.message,i.suggestion].join(' ').toLowerCase(); if(!blob.includes(q)) return false;}
+    if(q){const blob=[i.code,i.group,i.codeArticle,i.building,i.level,i.spaceLocation,i.elementName,i.targetName,i.message,i.suggestion].join(' ').toLowerCase(); if(!blob.includes(q)) return false;}
     return true;
   });
   document.getElementById('issueCnt').textContent=rows.length;
-  document.getElementById('tbIssues').innerHTML=rows.map(i=>'<tr><td class=""mono"">'+esc(i.code)+'</td><td class=""mono"">'+esc(i.group)+'</td><td>'+pill(i.severity)+'</td><td>'+esc(i.codeArticle)+'</td><td>'+esc(i.building)+'</td><td>'+esc(i.level)+'</td><td>'+esc(i.targetName)+'</td><td class=""mono"">'+esc(i.measuredValue)+' / '+esc(i.limitValue)+'</td><td>'+esc(i.message)+'</td><td>'+esc(i.suggestion)+'</td></tr>').join('')||'<tr><td colspan=""10"" style=""text-align:center;color:#64748b;padding:24px"">無符合項目</td></tr>';
+  document.getElementById('tbIssues').innerHTML=rows.map(i=>'<tr><td class=""mono"">'+esc(i.code)+'</td><td class=""mono"">'+esc(i.group)+'</td><td>'+pill(i.severity)+'</td><td>'+esc(i.codeArticle)+'</td><td>'+esc(i.building)+'</td><td>'+esc(i.level)+'</td><td>'+esc(i.spaceLocation)+'</td><td>'+esc(i.elementName)+'</td><td class=""mono"">'+esc(i.measuredValue)+' / '+esc(i.limitValue)+'</td><td>'+esc(i.message)+'</td><td>'+esc(i.suggestion)+'</td></tr>').join('')||'<tr><td colspan=""11"" style=""text-align:center;color:#64748b;padding:24px"">無符合項目</td></tr>';
 }
 document.getElementById('qSearch').addEventListener('input',renderIssues);
 document.getElementById('qSev').addEventListener('change',renderIssues);

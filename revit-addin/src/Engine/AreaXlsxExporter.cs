@@ -409,7 +409,7 @@ namespace AreaCalculationQA.Engine
                 s5Rows.Add(new object[]
                 {
                     iss.Code, iss.Group, iss.Severity, iss.CodeArticle,
-                    iss.Building, iss.Level, iss.TargetName, iss.ElementIdText,
+                    iss.Building, iss.Level, iss.SpaceLocation, iss.ElementName, iss.ElementIdText,
                     iss.MeasuredValue, iss.LimitValue, iss.Message, iss.Suggestion,
                     "", "待處理", ""
                 });
@@ -427,7 +427,8 @@ namespace AreaCalculationQA.Engine
                     new ColumnSpec("法規依據", 20),
                     new ColumnSpec("棟別", 12),
                     new ColumnSpec("樓層", 10),
-                    new ColumnSpec("目標對象", 20),
+                    new ColumnSpec("所在空間", 26),
+                    new ColumnSpec("元件名稱", 26),
                     new ColumnSpec("ElementId", 16),
                     new ColumnSpec("實測值", 20),
                     new ColumnSpec("基準值", 20),

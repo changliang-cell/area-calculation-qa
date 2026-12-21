@@ -273,7 +273,8 @@
               <DataGridTextColumn Header="法規依據" Binding="{Binding CodeArticle}" Width="135"/>
               <DataGridTextColumn Header="棟別" Binding="{Binding Building}" Width="75"/>
               <DataGridTextColumn Header="樓層" Binding="{Binding Level}" Width="75"/>
-              <DataGridTextColumn Header="目標" Binding="{Binding TargetName}" Width="135"/>
+              <DataGridTextColumn Header="所在空間" Binding="{Binding SpaceLocation}" Width="185"/>
+              <DataGridTextColumn Header="元件名稱" Binding="{Binding ElementName}" Width="195"/>
               <DataGridTextColumn Header="實測值" Binding="{Binding MeasuredValue}" Width="135"/>
               <DataGridTextColumn Header="基準值" Binding="{Binding LimitValue}" Width="135"/>
               <DataGridTextColumn Header="異常說明" Binding="{Binding Message}" Width="290">

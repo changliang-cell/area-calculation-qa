@@ -333,7 +333,7 @@ namespace AreaCalculationQA.UI
                 if (!string.IsNullOrEmpty(grp) && !string.Equals(i.Group, grp, StringComparison.OrdinalIgnoreCase)) return false;
                 if (!string.IsNullOrEmpty(q))
                 {
-                    string blob = (i.Code + " " + i.Group + " " + i.CodeArticle + " " + i.Building + " " + i.Level + " " + i.TargetName + " " + i.Message + " " + i.Suggestion).ToLowerInvariant();
+                    string blob = (i.Code + " " + i.Group + " " + i.CodeArticle + " " + i.Building + " " + i.Level + " " + i.SpaceLocation + " " + i.ElementName + " " + i.TargetName + " " + i.Message + " " + i.Suggestion).ToLowerInvariant();
                     if (!blob.Contains(q)) return false;
                 }
                 return true;

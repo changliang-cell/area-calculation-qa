@@ -491,6 +491,7 @@ namespace AreaCalculationQA.Engine
             }
 
             PermitAuditResult result = AreaRuleEvaluator.Evaluate(snap, rules, options);
+            new SpatialLocationResolver(doc).EnrichResult(result);
             sw.Stop();
             result.Meta.ElapsedMs = sw.ElapsedMilliseconds;
             return result;

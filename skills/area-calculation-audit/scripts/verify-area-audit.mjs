@@ -61,6 +61,7 @@ const codes = new Set(res.issues.map(i => i.code));
 for (const c of ['AC-02-COVERAGE-EXCEEDED', 'AC-02-FAR-EXCEEDED', 'AC-03-EXEMPT15-EXCEEDED', 'AC-04-BALCONY-CAP-EXCEEDED', 'AC-04-BALCONY-DEPTH', 'AC-05-PENTHOUSE-EXCEEDED', 'AC-06-STORED-FORMULA-DRIFT', 'AC-07-MISSING-FLOOR']) {
   assert.ok(codes.has(c), `Expected ${c}`);
 }
+assert.ok(res.issues.every(i => i.spaceLocation && i.elementName), 'All area issues have spaceLocation & elementName');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'area-node-qa-'));
 try {

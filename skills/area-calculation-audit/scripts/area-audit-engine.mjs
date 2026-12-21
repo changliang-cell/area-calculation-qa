@@ -200,7 +200,11 @@ export function evaluatePermitSnapshot(snap, rules) {
   const defs = rules.categoryDefinitions || {};
   const issues = [];
   const addIssue = (code, group, severity, codeArticle, building, level, targetName, measuredValue, limitValue, message, suggestion) => {
-    issues.push({ code, group, severity, codeArticle, building: building || '-', level: level || '-', targetName, measuredValue, limitValue, message, suggestion, elementIds: [] });
+    const b = (!building || building === '-') ? '' : building;
+    const l = (!level || level === '-') ? '' : level;
+    const bl = `${b} ${l}`.trim();
+    const spaceLocation = bl ? (targetName && targetName !== '-' ? `${bl} ${targetName}` : bl) : (targetName && targetName !== '-' ? targetName : '全棟 / 專案模型');
+    issues.push({ code, group, severity, codeArticle, building: building || '-', level: level || '-', targetName, spaceLocation, elementName: targetName || '專案模型', measuredValue, limitValue, message, suggestion, elementIds: [] });
   };
 
   if (!snap.farSchemeFound) {
@@ -556,11 +560,11 @@ export function exportPermitReports(result, outDir) {
     columns: [
       { header: '規則碼', width: 22 }, { header: '群組', width: 8 },
       { header: '等級', width: 10 }, { header: '法規', width: 18 },
-      { header: '樓層', width: 10 }, { header: '目標', width: 18 },
+      { header: '樓層', width: 10 }, { header: '所在空間', width: 24 }, { header: '元件名稱', width: 24 },
       { header: '實測值', width: 16 }, { header: '基準值', width: 16 },
       { header: '異常說明', width: 42 }, { header: '建議處置', width: 38 }
     ],
-    rows: (result.issues || []).map(i => [i.code, i.group, i.severity, i.codeArticle, i.level, i.targetName, i.measuredValue, i.limitValue, i.message, i.suggestion])
+    rows: (result.issues || []).map(i => [i.code, i.group, i.severity, i.codeArticle, i.level, i.spaceLocation, i.elementName, i.measuredValue, i.limitValue, i.message, i.suggestion])
   };
 
   writeXlsxWorkbook(xlsxPath, [sheet1, sheet2, sheet3]);

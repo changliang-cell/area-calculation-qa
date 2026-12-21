@@ -336,6 +336,7 @@ namespace AreaCalculationQA.Tests
                     string xlsxPath = Path.Combine(tmpDir, "permit-summary.xlsx");
                     AreaXlsxExporter.Export(res, nat, xlsxPath);
                     AssertTrue(File.Exists(xlsxPath), "XLSX exported");
+                    AssertTrue(res.Issues.All(i => !string.IsNullOrWhiteSpace(i.SpaceLocation) && !string.IsNullOrWhiteSpace(i.ElementName)), "All area issues contain SpaceLocation and ElementName");
 
                     using (ZipArchive zip = ZipFile.OpenRead(xlsxPath))
                     {
