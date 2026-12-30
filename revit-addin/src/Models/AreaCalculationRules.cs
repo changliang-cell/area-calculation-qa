@@ -247,7 +247,7 @@ namespace AreaCalculationQA.Models
                     FarStatusLabel = "計入容積",
                     CodeArticle = "建技規 §161",
                     CodePrefix = "F",
-                    Keywords = new List<string> { "計入容積", "居室", "商業", "辦公", "住宅", "一般樓地板", "FAR" },
+                    Keywords = new List<string> { "計入容積", "居室", "商業", "辦公", "住宅", "一般樓地板", "室內", "廳", "客房", "商場", "店鋪", "餐飲", "餐廳", "看台", "座席", "觀眾席", "半戶外", "FAR" },
                     Rgb = new List<int> { 186, 230, 253 },
                     FillPatternNames = new List<string> { "<單色填滿>", "Solid fill", "單色填滿" }
                 },
@@ -258,7 +258,7 @@ namespace AreaCalculationQA.Models
                     FarStatusLabel = "免計15%",
                     CodeArticle = "建技規 §162-1(2)",
                     CodePrefix = "M",
-                    Keywords = new List<string> { "機電", "機房", "配電", "變電", "水箱", "空調", "管道", "MEP" },
+                    Keywords = new List<string> { "機電", "機房", "配電", "變電", "水箱", "空調", "管道", "排煙", "排煙管道", "風道", "管道間", "風機", "弱電", "給排水", "消防", "MEP" },
                     Rgb = new List<int> { 253, 230, 138 },
                     FillPatternNames = new List<string> { "對角向上 3mm", "Diagonal up", "鋼" }
                 },
@@ -269,7 +269,7 @@ namespace AreaCalculationQA.Models
                     FarStatusLabel = "免計15%",
                     CodeArticle = "建技規 §162-1(2)",
                     CodePrefix = "S",
-                    Keywords = new List<string> { "安全梯", "梯廳", "排煙室", "緊急昇降機", "電梯間", "Stair", "Lobby" },
+                    Keywords = new List<string> { "安全梯", "梯廳", "排煙室", "緊急昇降機", "電梯間", "戶外梯", "室外梯", "直通梯", "逃生梯", "Stair", "Lobby" },
                     Rgb = new List<int> { 254, 215, 170 },
                     FillPatternNames = new List<string> { "對角向下 3mm", "Diagonal down", "對角交叉填充線 3mm" }
                 },

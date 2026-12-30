@@ -30,6 +30,28 @@ namespace AreaCalculationQA.Engine
             return false;
         }
 
+        internal static string ReadCleanAreaName(Area a)
+        {
+            if (a == null) return "";
+            string nm = a.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString()?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(nm))
+            {
+                nm = (a.Name ?? "").Trim();
+            }
+            string num = (a.Number ?? "").Trim();
+            if (!string.IsNullOrWhiteSpace(num) && nm.EndsWith(" " + num, StringComparison.OrdinalIgnoreCase))
+            {
+                string trimmed = nm.Substring(0, nm.Length - num.Length - 1).Trim();
+                if (!string.IsNullOrWhiteSpace(trimmed)) nm = trimmed;
+            }
+            string[] parts = nm.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 2 && string.Equals(parts[0], parts[1], StringComparison.OrdinalIgnoreCase))
+            {
+                nm = parts[0];
+            }
+            return string.IsNullOrWhiteSpace(nm) ? num : nm;
+        }
+
         internal static string ReadFirstParamString(Element el, IEnumerable<string> candidateNames)
         {
             if (el == null || candidateNames == null) return "";
@@ -337,7 +359,7 @@ namespace AreaCalculationQA.Engine
                 return new PermitAreaSnapshot
                 {
                     ElementId = a.Id.GetIdVal(),
-                    Name = a.Name ?? "",
+                    Name = ReadCleanAreaName(a),
                     Number = a.Number ?? "",
                     Level = lvlName,
                     LevelElevationM = elevM,

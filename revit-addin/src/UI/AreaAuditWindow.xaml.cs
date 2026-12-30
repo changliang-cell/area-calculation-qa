@@ -56,7 +56,9 @@ namespace AreaCalculationQA.UI
             string rulesDir = GetRulesDirectory();
             if (Directory.Exists(rulesDir))
             {
-                foreach (string file in Directory.GetFiles(rulesDir, "*.json").OrderBy(f => f))
+                foreach (string file in Directory.GetFiles(rulesDir, "*.json")
+                    .OrderBy(f => f.EndsWith(".template.json", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+                    .ThenBy(f => f))
                 {
                     string name = Path.GetFileName(file);
                     try

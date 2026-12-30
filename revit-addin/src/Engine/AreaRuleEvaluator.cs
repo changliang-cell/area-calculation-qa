@@ -142,7 +142,11 @@ namespace AreaCalculationQA.Engine
             {
                 string lvl = string.IsNullOrWhiteSpace(a.Level) ? "未指定樓層" : a.Level.Trim();
                 string bldg = string.IsNullOrWhiteSpace(a.Building) ? "全區" : a.Building.Trim();
-                string areaLabel = string.IsNullOrWhiteSpace(a.Name) ? ("Area#" + a.ElementId) : a.Name.Trim();
+                string rawName = (a.Name ?? "").Trim();
+                string rawNum = (a.Number ?? "").Trim();
+                string areaLabel = !string.IsNullOrWhiteSpace(rawName)
+                    ? (!string.IsNullOrWhiteSpace(rawNum) && rawName.IndexOf(rawNum, StringComparison.OrdinalIgnoreCase) < 0 ? (rawName + " (" + rawNum + ")") : rawName)
+                    : (!string.IsNullOrWhiteSpace(rawNum) ? rawNum : ("Area#" + a.ElementId));
 
                 if (!a.IsPlaced)
                 {
@@ -175,7 +179,7 @@ namespace AreaCalculationQA.Engine
                 }
                 else if (catKey == null)
                 {
-                    catKey = effRules.InferCategoryKeyFromText(a.Name, a.Comments, lvl);
+                    catKey = effRules.InferCategoryKeyFromText(((a.Name ?? "") + " " + (a.Number ?? "")).Trim(), a.Comments, lvl);
                     if (catKey == "UNKNOWN")
                     {
                         AddIssue("AC-01-MISSING-CATEGORY", "AC-01", "BLOCKER", "執照面積分類",
