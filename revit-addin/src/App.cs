@@ -14,9 +14,8 @@ namespace AreaCalculationQA
 
         public Result OnStartup(UIControlledApplication application)
         {
-            const string tabName = "建照面積 QA";
-            const string qaPanelName = "法規與面積檢核";
-            const string setupPanelName = "執照圖面建置";
+            const string tabName = "建築 QA 套件";
+            const string panelName = "建照面積";
 
             try
             {
@@ -28,12 +27,8 @@ namespace AreaCalculationQA
             }
 
             RibbonPanel qaPanel = application.GetRibbonPanels(tabName)
-                .FirstOrDefault(p => p.Name == qaPanelName)
-                ?? application.CreateRibbonPanel(tabName, qaPanelName);
-
-            RibbonPanel setupPanel = application.GetRibbonPanels(tabName)
-                .FirstOrDefault(p => p.Name == setupPanelName)
-                ?? application.CreateRibbonPanel(tabName, setupPanelName);
+                .FirstOrDefault(p => p.Name == panelName)
+                ?? application.CreateRibbonPanel(tabName, panelName);
 
             string assemblyPath = Assembly.GetExecutingAssembly().Location;
 
@@ -50,30 +45,6 @@ namespace AreaCalculationQA
             };
             qaPanel.AddItem(auditBtnData);
 
-            PushButtonData rulesBtnData = new PushButtonData(
-                "AreaCalculationQA_OpenRules",
-                "規則檔\n資料夾",
-                assemblyPath,
-                "AreaCalculationQA.Commands.OpenRulesFolderCommand")
-            {
-                ToolTip = "開啟建照面積 JSON 規則範本資料夾（全國標準版／台北市從嚴版／新專案範本）",
-                LargeImage = IconFactory.CreateRulesFolderIcon(32),
-                Image = IconFactory.CreateRulesFolderIcon(16)
-            };
-            qaPanel.AddItem(rulesBtnData);
-
-            PushButtonData reportBtnData = new PushButtonData(
-                "AreaCalculationQA_OpenReport",
-                "開啟上次\nHTML報告",
-                assemblyPath,
-                "AreaCalculationQA.Commands.OpenLastReportCommand")
-            {
-                ToolTip = "以預設瀏覽器開啟本次工作階段最新匯出的建照面積離線互動式 HTML 儀表板",
-                LargeImage = IconFactory.CreateReportIcon(32),
-                Image = IconFactory.CreateReportIcon(16)
-            };
-            qaPanel.AddItem(reportBtnData);
-
             PushButtonData setupBtnData = new PushButtonData(
                 "AreaCalculationQA_OpenSetupWizard",
                 "底盤與圖面\n一鍵建置",
@@ -85,7 +56,30 @@ namespace AreaCalculationQA
                 LargeImage = IconFactory.CreateSetupWizardIcon(32),
                 Image = IconFactory.CreateSetupWizardIcon(16)
             };
-            setupPanel.AddItem(setupBtnData);
+            qaPanel.AddItem(setupBtnData);
+
+            PushButtonData rulesBtnData = new PushButtonData(
+                "AreaCalculationQA_OpenRules",
+                "規則檔資料夾",
+                assemblyPath,
+                "AreaCalculationQA.Commands.OpenRulesFolderCommand")
+            {
+                ToolTip = "開啟建照面積 JSON 規則範本資料夾（全國標準版／台北市從嚴版／新專案範本）",
+                LargeImage = IconFactory.CreateRulesFolderIcon(32),
+                Image = IconFactory.CreateRulesFolderIcon(16)
+            };
+
+            PushButtonData reportBtnData = new PushButtonData(
+                "AreaCalculationQA_OpenReport",
+                "上次 HTML 報告",
+                assemblyPath,
+                "AreaCalculationQA.Commands.OpenLastReportCommand")
+            {
+                ToolTip = "以預設瀏覽器開啟本次工作階段最新匯出的建照面積離線互動式 HTML 儀表板",
+                LargeImage = IconFactory.CreateReportIcon(32),
+                Image = IconFactory.CreateReportIcon(16)
+            };
+            qaPanel.AddStackedItems(rulesBtnData, reportBtnData);
 
             application.ControlledApplication.DocumentClosing += OnDocumentClosing;
             return Result.Succeeded;

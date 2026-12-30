@@ -311,7 +311,47 @@ namespace AreaCalculationQA.UI
 
             BtnExportHtml.IsEnabled = true;
             BtnExportXlsx.IsEnabled = true;
+            PublishToSuiteBus(res);
             TxtStatus.Text = "檢核完成（零模型寫入）：BLOCKER " + s.BlockerCount + " 筆、WARNING " + s.WarningCount + " 筆、INFO " + s.InfoCount + " 筆。";
+        }
+
+        private static void PublishToSuiteBus(PermitAuditResult res)
+        {
+            if (res == null) return;
+            try
+            {
+                string proj = res.Meta?.DocumentTitle ?? "Untitled";
+                string safe = System.Text.RegularExpressions.Regex.Replace(proj, @"[\\/:*?""<>|]+", "_");
+                if (safe.Length > 60) safe = safe.Substring(0, 60);
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArchQASuite", "runs", safe);
+                Directory.CreateDirectory(dir);
+                var payload = new
+                {
+                    moduleId = "area-calculation",
+                    moduleTitle = "建照面積與容積 QA",
+                    projectName = proj,
+                    generatedAt = res.Meta?.GeneratedAt ?? DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                    blockerCount = res.Summary?.BlockerCount ?? 0,
+                    warningCount = res.Summary?.WarningCount ?? 0,
+                    passSummary = string.Format("總樓地板 {0:N1} m²｜容積率 {1:F1}%/{2:F1}%｜共 {3} 區",
+                        res.Summary?.TotalFloorAreaSqm ?? 0,
+                        res.Summary?.ActualFarPct ?? 0,
+                        res.Summary?.MaxAllowedFarPct ?? 0,
+                        res.Summary?.TotalAreaCount ?? 0),
+                    issues = (res.Issues ?? new List<PermitIssueItem>())
+                        .Where(i => string.Equals(i.Severity, "BLOCKER", StringComparison.OrdinalIgnoreCase) || string.Equals(i.Severity, "WARNING", StringComparison.OrdinalIgnoreCase))
+                        .Select(i => new
+                        {
+                            severity = (i.Severity ?? "WARNING").ToUpperInvariant(),
+                            location = string.IsNullOrWhiteSpace(i.SpaceLocation) ? (i.Level ?? "") : i.SpaceLocation,
+                            target = i.TargetName ?? i.ElementName ?? "",
+                            summary = i.Message ?? "",
+                            action = i.Suggestion ?? ""
+                        }).ToList()
+                };
+                File.WriteAllText(Path.Combine(dir, "area-calculation.summary.json"), Newtonsoft.Json.JsonConvert.SerializeObject(payload, Newtonsoft.Json.Formatting.Indented), System.Text.Encoding.UTF8);
+            }
+            catch { }
         }
 
         private void FilterIssues_Changed(object sender, EventArgs e)
