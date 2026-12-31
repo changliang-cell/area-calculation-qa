@@ -129,6 +129,119 @@ namespace AreaCalculationQA.Engine
             return loops;
         }
 
+        private static double? TryDetectSiteAreaSqm(Document doc)
+        {
+            if (doc == null) return null;
+            try
+            {
+                ProjectInfo pi = doc.ProjectInformation;
+                if (pi != null)
+                {
+                    foreach (string name in new[] { "基地面積", "基地面積(㎡)", "基地面積(m²)", "Site Area", "SiteArea" })
+                    {
+                        Parameter p = pi.LookupParameter(name);
+                        if (p == null) continue;
+                        if (p.StorageType == StorageType.Double && p.AsDouble() > 1.0)
+                        {
+                            double sqm = RevitCompat.SqFtToSqm(p.AsDouble());
+                            if (sqm > 1.0) return Math.Round(sqm, 2);
+                        }
+                        else if (p.StorageType == StorageType.String)
+                        {
+                            string s = (p.AsString() ?? "").Replace(",", "").Trim();
+                            Match m = Regex.Match(s, @"(\d+(?:\.\d+)?)");
+                            if (m.Success && double.TryParse(m.Groups[1].Value, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double v) && v > 1.0)
+                            {
+                                return Math.Round(v, 2);
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            try
+            {
+                List<PropertyLine> pls = new FilteredElementCollector(doc)
+                    .OfClass(typeof(PropertyLine))
+                    .Cast<PropertyLine>()
+                    .ToList();
+                if (pls.Count == 0) return null;
+
+                double maxSqm = 0.0;
+                Options gOpt = new Options { DetailLevel = ViewDetailLevel.Medium };
+                foreach (PropertyLine pl in pls)
+                {
+                    double loopAreaSqm = 0.0;
+                    // First try built-in HOST_AREA_COMPUTED or Area parameter if present
+                    Parameter ap = pl.get_Parameter(BuiltInParameter.HOST_AREA_COMPUTED) ?? pl.LookupParameter("Area") ?? pl.LookupParameter("面積");
+                    if (ap != null && ap.StorageType == StorageType.Double && ap.AsDouble() > 1.0)
+                    {
+                        loopAreaSqm = RevitCompat.SqFtToSqm(ap.AsDouble());
+                    }
+                    else
+                    {
+                        GeometryElement ge = pl.get_Geometry(gOpt);
+                        if (ge != null)
+                        {
+                            List<Tuple<XYZ, XYZ>> segs = new List<Tuple<XYZ, XYZ>>();
+                            foreach (GeometryObject go in ge)
+                            {
+                                if (go is Curve c)
+                                {
+                                    IList<XYZ> pts = c.Tessellate();
+                                    for (int i = 0; i + 1 < pts.Count; i++)
+                                        if (pts[i].DistanceTo(pts[i + 1]) > 1e-4) segs.Add(Tuple.Create(pts[i], pts[i + 1]));
+                                }
+                                else if (go is PolyLine poly)
+                                {
+                                    IList<XYZ> pts = poly.GetCoordinates();
+                                    for (int i = 0; i + 1 < pts.Count; i++)
+                                        if (pts[i].DistanceTo(pts[i + 1]) > 1e-4) segs.Add(Tuple.Create(pts[i], pts[i + 1]));
+                                }
+                            }
+                            if (segs.Count >= 3)
+                            {
+                                // Chain segments into an ordered 2D polygon and compute Shoelace area
+                                List<XYZ> chain = new List<XYZ> { segs[0].Item1, segs[0].Item2 };
+                                bool[] used = new bool[segs.Count];
+                                used[0] = true;
+                                for (int step = 1; step < segs.Count; step++)
+                                {
+                                    XYZ tail = chain[chain.Count - 1];
+                                    int bestIdx = -1;
+                                    bool flip = false;
+                                    double bestDist = 0.5;
+                                    for (int j = 0; j < segs.Count; j++)
+                                    {
+                                        if (used[j]) continue;
+                                        double d1 = Math.Sqrt(Math.Pow(tail.X - segs[j].Item1.X, 2) + Math.Pow(tail.Y - segs[j].Item1.Y, 2));
+                                        if (d1 < bestDist) { bestDist = d1; bestIdx = j; flip = false; }
+                                        double d2 = Math.Sqrt(Math.Pow(tail.X - segs[j].Item2.X, 2) + Math.Pow(tail.Y - segs[j].Item2.Y, 2));
+                                        if (d2 < bestDist) { bestDist = d2; bestIdx = j; flip = true; }
+                                    }
+                                    if (bestIdx < 0) break;
+                                    used[bestIdx] = true;
+                                    chain.Add(flip ? segs[bestIdx].Item1 : segs[bestIdx].Item2);
+                                }
+                                double closeDist = Math.Sqrt(Math.Pow(chain[0].X - chain[chain.Count - 1].X, 2) + Math.Pow(chain[0].Y - chain[chain.Count - 1].Y, 2));
+                                if (chain.Count >= 4 && closeDist < 1.0)
+                                {
+                                    double sum = 0.0;
+                                    for (int i = 0; i < chain.Count - 1; i++)
+                                        sum += chain[i].X * chain[i + 1].Y - chain[i + 1].X * chain[i].Y;
+                                    loopAreaSqm = RevitCompat.SqFtToSqm(Math.Abs(sum) * 0.5);
+                                }
+                            }
+                        }
+                    }
+                    if (loopAreaSqm > maxSqm) maxSqm = loopAreaSqm;
+                }
+                return maxSqm > 1.0 ? Math.Round(maxSqm, 2) : (double?)null;
+            }
+            catch { return null; }
+        }
+
         public static AreaSchemeDiscoveryResult InspectAvailableAreaSchemes(Document doc, AreaCalculationRules rules)
         {
             if (doc == null) throw new ArgumentNullException(nameof(doc));
@@ -211,6 +324,7 @@ namespace AreaCalculationQA.Engine
             res.SuggestedCoverageSchemeId = sugCov;
             res.SuggestedExcavationSchemeId = sugExc;
             res.SuggestedReferenceSchemeId = sugRef;
+            res.DetectedSiteAreaSqm = TryDetectSiteAreaSqm(doc);
 
             Category areasCat = Category.GetCategory(doc, BuiltInCategory.OST_Areas);
             StringBuilder sb = new StringBuilder();
@@ -275,6 +389,7 @@ namespace AreaCalculationQA.Engine
                 ExcavationSchemeName = excScheme != null ? excScheme.Name : "",
                 ReferenceSchemeFound = refScheme != null,
                 ReferenceSchemeName = refScheme != null ? refScheme.Name : "",
+                DetectedSiteAreaSqm = TryDetectSiteAreaSqm(doc),
                 RunDrawingCheck = options.CheckDrawingStandards,
                 RunReconciliationCheck = options.CheckReconciliation
             };

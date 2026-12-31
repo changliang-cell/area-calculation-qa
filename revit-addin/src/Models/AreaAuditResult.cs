@@ -144,6 +144,9 @@ namespace AreaCalculationQA.Models
         [JsonProperty("referenceSchemeName")]
         public string ReferenceSchemeName { get; set; } = "";
 
+        [JsonProperty("detectedSiteAreaSqm")]
+        public double? DetectedSiteAreaSqm { get; set; }
+
         [JsonProperty("missingSharedParams")]
         public List<string> MissingSharedParams { get; set; } = new List<string>();
 
@@ -423,6 +426,9 @@ namespace AreaCalculationQA.Models
         [JsonProperty("severity")]
         public string Severity { get; set; } = "INFO";
 
+        [JsonProperty("track")]
+        public string Track { get; set; } = "法規檢討";
+
         [JsonProperty("codeArticle")]
         public string CodeArticle { get; set; } = "";
 
@@ -506,6 +512,9 @@ namespace AreaCalculationQA.Models
 
         [JsonProperty("referenceSchemeName")]
         public string ReferenceSchemeName { get; set; } = "";
+
+        [JsonProperty("detectedSiteAreaSqm")]
+        public double? DetectedSiteAreaSqm { get; set; }
 
         [JsonProperty("generatedAt")]
         public string GeneratedAt { get; set; } = "";
@@ -655,6 +664,7 @@ namespace AreaCalculationQA.Models
         public long SuggestedCoverageSchemeId { get; set; } = -1;
         public long SuggestedExcavationSchemeId { get; set; } = -1;
         public long SuggestedReferenceSchemeId { get; set; } = -1;
+        public double? DetectedSiteAreaSqm { get; set; }
         public string ParameterSummary { get; set; } = "";
     }
 }

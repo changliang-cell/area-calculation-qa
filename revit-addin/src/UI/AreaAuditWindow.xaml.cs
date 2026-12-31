@@ -142,7 +142,14 @@ namespace AreaCalculationQA.UI
                     if (sd.SuggestedReferenceSchemeId > 0) CboRefScheme.SelectedValue = sd.SuggestedReferenceSchemeId;
                     else CboRefScheme.SelectedIndex = 0;
 
-                    TxtStatus.Text = "已讀取模型「" + sd.DocumentTitle + "」共有 " + sd.Schemes.Count + " 個面積方案。";
+                    string siteNote = "";
+                    if (sd.DetectedSiteAreaSqm.HasValue && sd.DetectedSiteAreaSqm.Value > 1.0)
+                    {
+                        TxtSiteArea.Text = sd.DetectedSiteAreaSqm.Value.ToString("F2", CultureInfo.InvariantCulture);
+                        siteNote = "（已自動讀取模型基地面積 " + sd.DetectedSiteAreaSqm.Value.ToString("N2", CultureInfo.InvariantCulture) + " m²）";
+                    }
+
+                    TxtStatus.Text = "已讀取模型「" + sd.DocumentTitle + "」共有 " + sd.Schemes.Count + " 個面積方案。" + siteNote;
                 }
             });
         }

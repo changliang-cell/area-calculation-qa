@@ -247,7 +247,7 @@ namespace AreaCalculationQA.Models
                     FarStatusLabel = "計入容積",
                     CodeArticle = "建技規 §161",
                     CodePrefix = "F",
-                    Keywords = new List<string> { "計入容積", "居室", "商業", "辦公", "住宅", "一般樓地板", "室內", "廳", "客房", "商場", "店鋪", "餐飲", "餐廳", "看台", "座席", "觀眾席", "半戶外", "FAR" },
+                    Keywords = new List<string> { "計入容積", "居室", "商業", "辦公", "住宅", "一般樓地板", "室內", "廳", "客房", "商場", "店鋪", "餐飲", "餐廳", "看台", "座席", "觀眾席", "半戶外", "儲藏", "倉庫", "廁", "盥洗", "茶水", "走道", "走廊", "門廳", "大廳", "後勤", "更衣", "會議", "廚房", "備餐", "行政", "管理", "FAR" },
                     Rgb = new List<int> { 186, 230, 253 },
                     FillPatternNames = new List<string> { "<單色填滿>", "Solid fill", "單色填滿" }
                 },

@@ -369,6 +369,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
+              <DataGridTextColumn Header="分類" Binding="{Binding Track}" Width="86"/>
               <DataGridTextColumn Header="法規依據" Binding="{Binding CodeArticle}" Width="135"/>
               <DataGridTextColumn Header="棟別" Binding="{Binding Building}" Width="75"/>
               <DataGridTextColumn Header="樓層" Binding="{Binding Level}" Width="75"/>

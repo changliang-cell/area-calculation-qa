@@ -56,11 +56,22 @@ namespace AreaCalculationQA.Engine
                 string spaceText = !string.IsNullOrWhiteSpace(spaceBase)
                     ? (!string.IsNullOrWhiteSpace(target) && target != "-" ? $"{spaceBase} {target}" : spaceBase)
                     : (!string.IsNullOrWhiteSpace(target) && target != "-" ? target : "全棟 / 專案模型");
+                string track;
+                if (code == "AC-01-MISSING-PARAMS" || code == "AC-01-CATEGORY-INFERRED")
+                    track = "模型整潔";
+                else if (code == "AC-01-UNPLACED-AREA" || code == "AC-01-UNCLOSED-AREA" || code == "AC-01-UNKNOWN-CATEGORY" || code == "AC-01-MISSING-CATEGORY" || code == "AC-01-MIXED-SCHEME-CLASS" || grp == "AC-06" || grp == "AC-07")
+                    track = "圖表對帳";
+                else if (grp == "AC-08")
+                    track = "製圖標註";
+                else
+                    track = "法規檢討";
+
                 result.Issues.Add(new PermitIssueItem
                 {
                     Code = code,
                     Group = grp,
                     Severity = sev,
+                    Track = track,
                     CodeArticle = article,
                     Building = bldg ?? "",
                     Level = lvl ?? "",
@@ -90,7 +101,7 @@ namespace AreaCalculationQA.Engine
             if (snap.MissingSharedParams != null && snap.MissingSharedParams.Count > 0)
             {
                 AddIssue(
-                    "AC-01-MISSING-PARAMS", "AC-01", "WARNING", "共用參數規範",
+                    "AC-01-MISSING-PARAMS", "AC-01", "INFO", "共用參數規範",
                     "-", "-", "OST_Areas 共用參數", "缺 " + snap.MissingSharedParams.Count + " 項", "應綁定 6 項標準共用參數",
                     "Areas 類別尚未綁定標準共用參數：" + string.Join("、", snap.MissingSharedParams) + "。",
                     "請執行「執照圖面建置 → 底盤與圖面建置」自動綁定 AreaCalculation_SharedParams.txt。");
@@ -138,6 +149,9 @@ namespace AreaCalculationQA.Engine
             Dictionary<string, double> basementFootprintByLevel = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, double> permitTotalByLevel = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
+            Dictionary<string, List<PermitAreaSnapshot>> inferredByCat = new Dictionary<string, List<PermitAreaSnapshot>>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, List<PermitAreaSnapshot>> missingCatByName = new Dictionary<string, List<PermitAreaSnapshot>>(StringComparer.OrdinalIgnoreCase);
+
             foreach (PermitAreaSnapshot a in (snap.FarAreas ?? new List<PermitAreaSnapshot>()))
             {
                 string lvl = string.IsNullOrWhiteSpace(a.Level) ? "未指定樓層" : a.Level.Trim();
@@ -182,17 +196,16 @@ namespace AreaCalculationQA.Engine
                     catKey = effRules.InferCategoryKeyFromText(((a.Name ?? "") + " " + (a.Number ?? "")).Trim(), a.Comments, lvl);
                     if (catKey == "UNKNOWN")
                     {
-                        AddIssue("AC-01-MISSING-CATEGORY", "AC-01", "BLOCKER", "執照面積分類",
-                            bldg, lvl, areaLabel, "空白", "須明確分類",
-                            "Area「" + areaLabel + "」未填寫「執照面積分類」，且名稱無法推斷容積歸屬。",
-                            "請填寫「執照面積分類」共用參數以納入容積與免計檢核。", a.ViewId, new[] { a.ElementId });
+                        string nameBucket = string.IsNullOrWhiteSpace(rawName) ? "未命名區域" : rawName;
+                        if (!missingCatByName.TryGetValue(nameBucket, out List<PermitAreaSnapshot> mList))
+                        { mList = new List<PermitAreaSnapshot>(); missingCatByName[nameBucket] = mList; }
+                        mList.Add(a);
                     }
                     else
                     {
-                        AddIssue("AC-01-CATEGORY-INFERRED", "AC-01", "WARNING", "執照面積分類",
-                            bldg, lvl, areaLabel, "空白(暫推:" + effRules.GetCategoryCanonicalName(catKey) + ")", "建議填寫共用參數",
-                            "Area「" + areaLabel + "」尚未填寫「執照面積分類」，暫依名稱推估為「" + effRules.GetCategoryCanonicalName(catKey) + "」。",
-                            "建議補填「執照面積分類」參數或由「底盤建置」寫入，避免誤判。", a.ViewId, new[] { a.ElementId });
+                        if (!inferredByCat.TryGetValue(catKey, out List<PermitAreaSnapshot> iList))
+                        { iList = new List<PermitAreaSnapshot>(); inferredByCat[catKey] = iList; }
+                        iList.Add(a);
                     }
                 }
 
@@ -333,6 +346,32 @@ namespace AreaCalculationQA.Engine
                 {
                     basementFootprintByLevel[lvl] = (basementFootprintByLevel.TryGetValue(lvl, out double bf) ? bf : 0.0) + sqm;
                 }
+            }
+
+            // Emit clustered category notices instead of per-area spam
+            foreach (var kv in inferredByCat)
+            {
+                List<PermitAreaSnapshot> lst = kv.Value;
+                if (lst.Count == 0) continue;
+                string catName = effRules.GetCategoryCanonicalName(kv.Key);
+                string samples = string.Join("、", lst.Select(x => string.IsNullOrWhiteSpace(x.Name) ? x.Number : x.Name).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(5));
+                AddIssue("AC-01-CATEGORY-INFERRED", "AC-01", "INFO", "執照面積分類",
+                    "-", "-", "暫推「" + catName + "」（共 " + lst.Count + " 區）",
+                    lst.Count + " 區（暫依名稱推估）", "建議綁定並寫入共用參數",
+                    "共有 " + lst.Count + " 個 Area 尚未填寫「執照面積分類」，已暫依名稱推估為「" + catName + "」（代表：" + samples + "）。",
+                    "可於「底盤建置」一鍵寫入共用參數並微調例外空間。", lst[0].ViewId, lst.Select(x => x.ElementId).Take(20));
+            }
+            foreach (var kv in missingCatByName)
+            {
+                List<PermitAreaSnapshot> lst = kv.Value;
+                if (lst.Count == 0) continue;
+                double sumSqm = lst.Sum(x => x.AreaSqm);
+                string lvls = string.Join("、", lst.Select(x => x.Level).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(4));
+                AddIssue("AC-01-MISSING-CATEGORY", "AC-01", "WARNING", "執照面積分類",
+                    "-", lvls, kv.Key + "（共 " + lst.Count + " 區）",
+                    sumSqm.ToString("F1", CultureInfo.InvariantCulture) + " m² 未分類", "須明確分類",
+                    "名稱「" + kv.Key + "」（共 " + lst.Count + " 區，合計 " + sumSqm.ToString("F1", CultureInfo.InvariantCulture) + " m²）未填寫「執照面積分類」，且無法自動推斷容積歸屬。",
+                    "請填寫「執照面積分類」共用參數以納入容積與免計檢核。", lst[0].ViewId, lst.Select(x => x.ElementId).Take(20));
             }
 
             // Duplicate formula codes check
